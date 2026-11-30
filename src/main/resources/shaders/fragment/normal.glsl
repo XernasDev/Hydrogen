@@ -2,7 +2,6 @@
 
 out vec4 fragColor;
 
-in vec3 vs_out_worldPos;
 in vec3 vs_out_normal;
 
 void main() {

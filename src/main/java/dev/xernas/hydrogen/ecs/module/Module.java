@@ -1,22 +1,19 @@
 package dev.xernas.hydrogen.ecs.module;
 
-import dev.xernas.hydrogen.Application;
 import dev.xernas.hydrogen.HydrogenException;
 import dev.xernas.hydrogen.ecs.Actor;
-import dev.xernas.hydrogen.rendering.Renderer;
 import dev.xernas.hydrogen.rendering.RenderingData;
 import dev.xernas.photon.api.IRenderer;
 import dev.xernas.photon.api.framebuffer.IFramebuffer;
 import dev.xernas.photon.api.model.IMesh;
 import dev.xernas.photon.api.shader.IShader;
 import dev.xernas.photon.api.texture.ITexture;
-import dev.xernas.photon.api.window.Window;
 
 public abstract class Module {
 
     private boolean active = false;
 
-    public abstract void onStart(Application app, Actor actor, Window window, Renderer renderer) throws HydrogenException;
+    public abstract void onStart(Actor actor) throws HydrogenException;
 
     public void onUpdate() throws HydrogenException {
 
@@ -34,8 +31,8 @@ public abstract class Module {
 
     }
 
-    public final void enable(Application app, Actor actor, Window window, Renderer renderer) throws HydrogenException {
-        onStart(app, actor, window, renderer);
+    public final void enable(Actor actor) throws HydrogenException {
+        onStart(actor);
         active = true;
     }
 

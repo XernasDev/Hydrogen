@@ -1,9 +1,8 @@
 package dev.xernas.hydrogen.ecs.module;
 
-import dev.xernas.hydrogen.Application;
+import dev.xernas.hydrogen.Engine;
 import dev.xernas.hydrogen.HydrogenException;
 import dev.xernas.hydrogen.ecs.Actor;
-import dev.xernas.hydrogen.rendering.Renderer;
 import dev.xernas.hydrogen.rendering.RenderingData;
 import dev.xernas.hydrogen.rendering.material.Material;
 import dev.xernas.photon.api.IRenderer;
@@ -12,13 +11,11 @@ import dev.xernas.photon.api.model.IMesh;
 import dev.xernas.photon.api.model.Model;
 import dev.xernas.photon.api.shader.IShader;
 import dev.xernas.photon.api.texture.ITexture;
-import dev.xernas.photon.api.window.Window;
 import dev.xernas.photon.exceptions.PhotonException;
 
 public class RenderingModule extends Module {
 
     private Actor actor;
-    private Renderer renderer;
 
     private final String shader;
     private Model model;
@@ -33,9 +30,8 @@ public class RenderingModule extends Module {
     }
 
     @Override
-    public void onStart(Application app, Actor actor, Window window, Renderer renderer) {
+    public void onStart(Actor actor) {
         this.actor = actor;
-        this.renderer = renderer;
     }
 
     @Override
@@ -52,7 +48,7 @@ public class RenderingModule extends Module {
     public void setModel(Model model) throws HydrogenException {
         this.model = model;
         try {
-            renderer.reloadActor(actor);
+            Engine.getRenderer().reloadActor(actor);
         } catch (PhotonException e) {
             throw new HydrogenException(e);
         }
@@ -61,7 +57,7 @@ public class RenderingModule extends Module {
     public void setMaterial(Material material) throws HydrogenException {
         this.material = material;
         try {
-            renderer.reloadActor(actor);
+            Engine.getRenderer().reloadActor(actor);
         } catch (PhotonException e) {
             throw new HydrogenException(e);
         }
@@ -77,6 +73,18 @@ public class RenderingModule extends Module {
 
     public Model getModel() {
         return model;
+    }
+
+    public float getDrawnWidth() {
+        return model.getDrawnWidth(actor.getTransform());
+    }
+
+    public float getDrawnHeight() {
+        return model.getDrawnHeight(actor.getTransform());
+    }
+
+    public float getDrawnDepth() {
+        return model.getDrawnDepth(actor.getTransform());
     }
 
     public Material getMaterial() {

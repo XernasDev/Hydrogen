@@ -24,7 +24,7 @@ public class Bar extends Module {
     private float progress = 0f;
 
     @Override
-    public final void onStart(Application app, Actor actor, Window window, Renderer renderer) throws HydrogenException {
+    public final void onStart(Actor actor) throws HydrogenException {
         if (!(actor.getTransform() instanceof UITransform)) throw new HydrogenException("Actor " + actor.getName() + " has to have a UI Transform to have a ui element attached");
         if (!actor.hasModule(RenderingModule.class)) throw new HydrogenException("Actor " + actor.getName() + " has to have a rendering module to have a progress bar");
         RenderingModule rm = actor.getModule(RenderingModule.class);

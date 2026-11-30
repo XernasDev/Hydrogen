@@ -1,6 +1,7 @@
 package dev.xernas.hydrogen.ecs.ui.modules;
 
 import dev.xernas.hydrogen.Application;
+import dev.xernas.hydrogen.Engine;
 import dev.xernas.hydrogen.HydrogenException;
 import dev.xernas.hydrogen.ecs.Actor;
 import dev.xernas.hydrogen.ecs.module.Module;
@@ -14,17 +15,15 @@ import dev.xernas.photon.exceptions.PhotonException;
 
 public abstract class MouseBox extends Module {
 
-    private Window window;
     private UITransform transform;
 
     private boolean isInside;
     private CursorShape originalCursorShape = CursorShape.ARROW;
 
     @Override
-    public void onStart(Application app, Actor actor, Window window, Renderer renderer) throws HydrogenException {
+    public void onStart(Actor actor) throws HydrogenException {
         if (!(actor.getTransform() instanceof UITransform)) throw new HydrogenException("Actor " + actor.getName() + " has to have a UI Transform to have a ui element attached");
         this.transform = (UITransform) actor.getTransform();
-        this.window = window;
     }
 
     @Override
@@ -40,9 +39,9 @@ public abstract class MouseBox extends Module {
                 isInside = true;
                 CursorShape shape = getCursor();
                 if (shape != null) {
-                    originalCursorShape = window.getCursorShape();
+                    originalCursorShape = Engine.getWindow().getCursorShape();
                     try {
-                        window.setCursorShape(getCursor());
+                        Engine.getWindow().setCursorShape(getCursor());
                     } catch (PhotonException e) {
                         throw new HydrogenException(e);
                     }
@@ -57,7 +56,7 @@ public abstract class MouseBox extends Module {
                 isInside = false;
                 if (getCursor() != null) {
                     try {
-                        window.setCursorShape(originalCursorShape);
+                        Engine.getWindow().setCursorShape(originalCursorShape);
                     } catch (PhotonException e) {
                         throw new HydrogenException(e);
                     }

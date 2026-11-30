@@ -2,6 +2,7 @@ package dev.xernas.hydrogen.ecs;
 
 import dev.xernas.hydrogen.Application;
 import dev.xernas.hydrogen.HydrogenException;
+import dev.xernas.hydrogen.physics.PhysicsSolver;
 import dev.xernas.hydrogen.rendering.Renderer;
 import dev.xernas.photon.api.window.Window;
 import dev.xernas.photon.exceptions.PhotonException;
@@ -13,24 +14,18 @@ import java.util.Map;
 
 public class SceneManager {
 
-    private static Application app;
-    private static Renderer renderer;
-    private static Window window;
     private static final List<Scene> scenes = new ArrayList<>();
     private static final Map<String, Scene> sceneByName = new HashMap<>();
     private static int currentSceneIndex = 0;
 
-    public static void startup(Application app, Window window, Renderer renderer) throws PhotonException {
-        SceneManager.app = app;
-        SceneManager.renderer = renderer;
-        SceneManager.window = window;
+    public static void startup() throws PhotonException {
         Scene firstScene;
         try {
             firstScene = getScene(0);
         } catch (HydrogenException e) {
             throw new HydrogenException("No scenes have been created! Create at least one scene before starting the SceneManager.");
         }
-        firstScene.load(app, window, renderer);
+        firstScene.load();
     }
 
     public static void update() throws HydrogenException {
@@ -67,10 +62,8 @@ public class SceneManager {
     }
 
     public static void changeScene(Scene scene) throws PhotonException {
-        if (renderer == null) throw new IllegalStateException("SceneManager not initialized. Call startup() first.");
-
         getCurrentScene().stop();
-        scene.load(app, window, renderer);
+        scene.load();
         currentSceneIndex = scenes.indexOf(scene);
     }
 

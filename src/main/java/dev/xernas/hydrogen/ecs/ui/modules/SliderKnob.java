@@ -20,8 +20,8 @@ public abstract class SliderKnob extends MouseBox {
     private int knobStart;
 
     @Override
-    public void onStart(Application app, Actor actor, Window window, Renderer renderer) throws HydrogenException {
-        super.onStart(app, actor, window, renderer);
+    public void onStart(Actor actor) throws HydrogenException {
+        super.onStart(actor);
         if (!actor.isChild() || !actor.getParent().hasModule(Bar.class)) throw new HydrogenException("A slider knob has to be a child of an actor that has the Bar.class module");
         this.bar = actor.getParent().getModule(Bar.class);
         this.transform = getUITransform();

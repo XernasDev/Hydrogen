@@ -22,9 +22,4 @@ public interface Renderer {
 
     void setClearColor(Color color);
 
-    default void changeScene(Scene scene) throws PhotonException {
-        unloadScene();
-        loadScene(scene);
-    }
-
 }

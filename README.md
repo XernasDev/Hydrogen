@@ -11,7 +11,6 @@ This project is a work in progress
 
 ## TODO
 - Fix framebuffer bug on resize
-- 2D
 
 ## Getting Started​
 
@@ -29,7 +28,7 @@ You can simply use Jitpack ! Add the following to your `pom.xml`:
 <dependency>
     <groupId>com.github.XernasDev</groupId>
     <artifactId>Hydrogen</artifactId>
-    <version>2.2.1</version>
+    <version>2.3.0</version>
 </dependency>
 ```
 

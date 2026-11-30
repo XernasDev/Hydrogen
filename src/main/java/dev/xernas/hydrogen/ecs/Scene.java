@@ -1,9 +1,11 @@
 package dev.xernas.hydrogen.ecs;
 
 import dev.xernas.hydrogen.Application;
+import dev.xernas.hydrogen.Engine;
 import dev.xernas.hydrogen.HydrogenException;
 import dev.xernas.hydrogen.ecs.module.GlobalModule;
 import dev.xernas.hydrogen.ecs.module.Module;
+import dev.xernas.hydrogen.physics.PhysicsSolver;
 import dev.xernas.hydrogen.rendering.Renderer;
 import dev.xernas.photon.api.Transform;
 import dev.xernas.photon.api.window.Window;
@@ -20,10 +22,6 @@ public class Scene {
 
     private final List<GlobalModule> globalModules = new ArrayList<>();
 
-    private Application app;
-    private Window window;
-    private Renderer renderer;
-
     private Actor cameraActor;
 
     public Scene(String name, Actor... actors) {
@@ -31,15 +29,13 @@ public class Scene {
         for (Actor actor : actors) newActor(actor);
     }
 
-    public void load(Application app, Window window, Renderer renderer) throws PhotonException {
+    public void load() throws PhotonException {
         cameraActor = findCameraActor();
+        System.out.println("Camera actor name: " + cameraActor.getName());
         if (cameraActor == null) throw new HydrogenException("Scene " + name + " must have at least one camera actor to be loaded.");
-        renderer.loadScene(this);
-        for (Actor actor : actors) actor.start(app, window, renderer);
-
-        this.app = app;
-        this.window = window;
-        this.renderer = renderer;
+        Engine.getRenderer().loadScene(this);
+        Engine.getSolver().loadScene(this);
+        for (Actor actor : actors) actor.start();
     }
 
     public void update() throws HydrogenException {
@@ -52,7 +48,8 @@ public class Scene {
 
     public void stop() throws PhotonException {
         actors.forEach(Actor::stop);
-        renderer.unloadScene();
+        Engine.getSolver().unloadScene();
+        Engine.getRenderer().unloadScene();
     }
 
     public Scene newActor(Actor actor) {
@@ -65,22 +62,22 @@ public class Scene {
     }
 
     public void instantiate(Actor actor) throws HydrogenException {
-        if (isNotRendererLoaded()) return;
         if (!actor.isChild()) newActor(actor);
         try {
-            renderer.loadActor(actor);
+            Engine.getRenderer().loadActor(actor);
+            Engine.getSolver().loadActor(actor);
         } catch (PhotonException e) {
-            e.printStackTrace(); // It'll do it for now but i have to do better error handling next
+            throw new HydrogenException("Failed to load actor: " + actor.getName(), e);
         }
-        actor.start(app, window, renderer);
+        actor.start();
     }
 
     public void destroyActor(Actor actor) {
-        if (isNotRendererLoaded()) return;
         if (!actor.isChild()) if (actor.hasModule(GlobalModule.class)) globalModules.remove(actor.getModule(GlobalModule.class));
         actor.stop();
         try {
-            renderer.unloadActor(actor);
+            Engine.getSolver().unloadActor(actor);
+            Engine.getRenderer().unloadActor(actor);
         } catch (PhotonException e) {
             e.printStackTrace(); // It'll do it for now but i have to do better error handling next
         }
@@ -126,9 +123,5 @@ public class Scene {
 
     public Actor getCameraActor() {
         return cameraActor;
-    }
-
-    private boolean isNotRendererLoaded() {
-        return renderer == null;
     }
 }

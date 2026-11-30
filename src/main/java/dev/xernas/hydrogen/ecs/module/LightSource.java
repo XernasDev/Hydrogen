@@ -41,7 +41,7 @@ public class LightSource extends GlobalModule {
     }
 
     @Override
-    public void onStart(Application app, Actor actor, Window window, Renderer renderer) {
+    public void onStart(Actor actor) {
         this.transform = actor.getTransform();
         numberOfLights++;
     }

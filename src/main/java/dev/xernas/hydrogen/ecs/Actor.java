@@ -1,10 +1,8 @@
 package dev.xernas.hydrogen.ecs;
 
-import dev.xernas.hydrogen.Application;
 import dev.xernas.hydrogen.HydrogenException;
 import dev.xernas.hydrogen.ecs.module.GlobalModule;
 import dev.xernas.hydrogen.ecs.module.Module;
-import dev.xernas.hydrogen.rendering.Renderer;
 import dev.xernas.hydrogen.rendering.RenderingData;
 import dev.xernas.photon.api.IRenderer;
 import dev.xernas.photon.api.Transform;
@@ -12,8 +10,6 @@ import dev.xernas.photon.api.framebuffer.IFramebuffer;
 import dev.xernas.photon.api.model.IMesh;
 import dev.xernas.photon.api.shader.IShader;
 import dev.xernas.photon.api.texture.ITexture;
-import dev.xernas.photon.api.window.Window;
-import dev.xernas.photon.api.window.input.Input;
 
 import java.util.*;
 
@@ -105,8 +101,18 @@ public class Actor {
         return name;
     }
 
-    public Transform getTransform() {
+    public Transform getLocalTransform() {
         return transform;
+    }
+
+    public Transform getTransform() {
+        if (parent == null) return transform;
+
+        return transform.copyWith(
+                transform.getWorldPosition(parent.getTransform()),
+                transform.getWorldRotation(parent.getTransform()),
+                transform.getWorldScale(parent.getTransform())
+        );
     }
 
     public Actor hasCamera() {
@@ -118,9 +124,9 @@ public class Actor {
         return null;
     }
 
-    public void start(Application app, Window window, Renderer renderer) throws HydrogenException {
-        for (Module module : modules.values()) module.enable(app, this, window, renderer);
-        for (Actor child : children.values()) child.start(app, window, renderer);
+    public void start() throws HydrogenException {
+        for (Module module : modules.values()) module.enable(this);
+        for (Actor child : children.values()) child.start();
     }
 
     public void update() throws HydrogenException {
@@ -142,6 +148,10 @@ public class Actor {
         children.values().forEach(Actor::stop);
         modules.values().forEach(Module::onStop);
         modules.clear();
+    }
+
+    public Collection<Actor> getChildren() {
+        return children.values();
     }
 
     public Actor getChild(String name) {

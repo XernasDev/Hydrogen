@@ -22,7 +22,7 @@ public abstract class Task {
         tickCounter = 0;
     }
 
-    public abstract float getTimer();
+    public abstract float getTimer(); // In seconds
     public abstract void update(float dt);
 
 

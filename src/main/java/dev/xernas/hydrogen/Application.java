@@ -2,10 +2,11 @@ package dev.xernas.hydrogen;
 
 import dev.xernas.hydrogen.asset.AssetManager;
 import dev.xernas.hydrogen.ecs.SceneManager;
+import dev.xernas.hydrogen.physics.DefaultSolver;
+import dev.xernas.hydrogen.physics.PhysicsSolver;
 import dev.xernas.hydrogen.rendering.DefaultRenderer;
 import dev.xernas.hydrogen.rendering.Renderer;
 import dev.xernas.hydrogen.task.Task;
-import dev.xernas.hydrogen.task.TaskManager;
 import dev.xernas.hydrogen.utils.ui.PositionConverter;
 import dev.xernas.hydrogen.utils.ui.UnitHelper;
 import dev.xernas.photon.Library;
@@ -23,7 +24,6 @@ import static dev.xernas.hydrogen.AppConstants.FRAMETIME;
 public abstract class Application {
 
     private static final AssetManager hydroAssetManager = new AssetManager(Application.class.getClassLoader(), "shaders", "textures", "fonts");
-    private static final TaskManager taskManager = new TaskManager();
 
     private static boolean running = false;
     private static float deltaTime;
@@ -39,6 +39,10 @@ public abstract class Application {
 
     public Renderer getRenderer(IRenderer<IFramebuffer, IShader, IMesh, ITexture> renderer, Window window) {
         return new DefaultRenderer(renderer, window);
+    }
+
+    public PhysicsSolver getPhysicsSolver() {
+        return new DefaultSolver();
     }
 
     public abstract void onStartup() throws HydrogenException;
@@ -69,11 +73,18 @@ public abstract class Application {
         // Renderer stuff
         IRenderer<IFramebuffer, IShader, IMesh, ITexture> photonRenderer = PhotonAPI.getRenderer(window, false);
         Renderer renderer = getRenderer(photonRenderer, window);
+        PhysicsSolver solver = getPhysicsSolver();
+
+        // Engine
+        Engine.init(this, window, renderer, solver);
+
+        // Last verifications before startup
+        if (!Engine.isInitialized()) throw new HydrogenException("Engine failed to initialize. Check if all components are properly initialized.");
 
         // Scene manager
         onStartup();
         try {
-            SceneManager.startup(this, window, renderer);
+            SceneManager.startup();
         } catch (PhotonException e) {
             throw new HydrogenException("Failed to start SceneManager", e);
         }
@@ -108,7 +119,7 @@ public abstract class Application {
                 render = true;
                 unprocessedTime -= FRAMETIME;
 
-                taskManager.getTasks().forEach(Task::tick);
+                Engine.getTaskManager().getTasks().forEach(Task::tick);
 
                 if (!window.isOpen()) {
                     running = false;
@@ -121,7 +132,7 @@ public abstract class Application {
                     frames = 0;
                     frameCounter = 0;
                 }
-                taskManager.getTasks().forEach(task -> {
+                Engine.getTaskManager().getTasks().forEach(task -> {
                     float timer = task.getTimer();
                     if (timer == 0) return;
                     if (task.getTickCounter() >= task.getTickInterval()) {
@@ -162,9 +173,5 @@ public abstract class Application {
 
     public static AssetManager getHydrogenAssetManager() {
         return hydroAssetManager;
-    }
-
-    public static TaskManager getTaskManager() {
-        return taskManager;
     }
 }

@@ -47,6 +47,10 @@ public class AssetManager {
         }
     }
 
+    public static Collection<Asset> listAssets() {
+        return loadedAssets.values();
+    }
+
     private static Asset searchForAssetWithName(String name) {
         Asset asset = loadedAssets.get(name);
         if (asset != null) return asset;
